@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { call, getCurrentProperty } from "../lib/api"
 import EditableNationality from "../components/EditableNationality"
 import GatewayPayments from "../components/GatewayPayments"
+import PaymentClaims from "../components/PaymentClaims"
 import LinkedRecords from "../components/LinkedRecords"
 import { loadLocale, taxRates } from "../lib/money"
 import { serverError } from "../lib/resource"
@@ -1190,7 +1191,7 @@ export default function FolioView() {
                     value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} />
                   <select className={inputCls} value={refund.mode}
                     onChange={(e) => setRefund({ ...refund, mode: e.target.value })}>
-                    {PAY_MODES.map((m) => <option key={m}>{m}</option>)}
+                    {[...PAY_MODES, ...Object.keys(loc.claim_modes ?? {})].map((m) => <option key={m}>{m}</option>)}
                   </select>
                   <input className={`${inputCls} flex-1`} placeholder={t("Reason (required - e.g. deposit returned)")}
                     value={refund.reason} onChange={(e) => setRefund({ ...refund, reason: e.target.value })} />
@@ -1217,6 +1218,7 @@ export default function FolioView() {
 
           <GatewayPayments folio={folio.name} open={open} busy={busy} act={act}
             version={String(loads)} />
+          <PaymentClaims folio={folio.name} open={open} version={String(loads)} onChange={load} />
 
           {folio.invoice_number && (
             <div className="mt-8 flex items-end justify-between border-t border-zinc-200 pt-4 text-xs text-zinc-500">

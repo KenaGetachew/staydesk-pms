@@ -373,6 +373,112 @@ def e7():
 	assert frappe.db.get_value("Payment Gateway Transaction", tx_ref, "status") == "Refunded"
 
 
+def _desk_user(email="eval-desk-et@kamra.local", role="Front Desk"):
+	"""A desk user with no property pin, so the Addis eval hotel is in scope."""
+	if not frappe.db.exists("User", email):
+		frappe.get_doc({
+			"doctype": "User", "email": email, "first_name": "Eval Desk",
+			"enabled": 1, "user_type": "System User",
+			"send_welcome_email": 0, "roles": [{"role": role}],
+		}).insert(ignore_permissions=True)
+	return email
+
+
+def _receipt():
+	import base64
+	import io
+
+	from PIL import Image
+	out = io.BytesIO()
+	Image.new("RGB", (8, 8), "white").save(out, format="PNG")
+	return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
+
+
+@check("Mobile money: held unverified, posts once when someone else approves")
+def e8():
+	from kamra import payment_claims as pc
+	from kamra.api import add_folio_payment
+	from kamra.localization import front_desk_vocabulary, pack_for
+
+	_property()
+	v = front_desk_vocabulary(pack_for(PE), PE)
+	assert v["payment_modes"] == ["Cash", "Card"], v["payment_modes"]
+	assert "telebirr" in v["claim_modes"]["Mobile Money"], v["claim_modes"]
+	assert "Commercial Bank of Ethiopia" in v["claim_modes"]["Bank Transfer"], v
+	folio, _ = _folio("EVAL Claim Guest", day=50)
+	# a mode that must be verified can't be posted straight to the folio
+	assert _refused(lambda: add_folio_payment(folio, "Mobile Money", 100))
+	balance = lambda: frappe.db.get_value("Folio", folio, "balance")
+	before = balance()
+	me = frappe.session.user
+	frappe.set_user(_desk_user())  # nosemgrep: frappe-setuser -- eval switches to its own scoped desk user
+	try:
+		c = pc.record_claim(folio, "Mobile Money", "telebirr", " TB 12345678 ", 1000)
+		assert c["status"] == "Unverified" and c["reference"] == "TB 12345678", c
+		# the same SMS can't pay a second bill
+		assert _refused(lambda: pc.record_claim(folio, "Mobile Money", "telebirr",
+		                                        "TB 12345678", 1000))
+		# a provider off the list, and the desk approving, are both refused
+		assert _refused(lambda: pc.record_claim(folio, "Mobile Money", "Some Wallet",
+		                                        "SW99999", 10))
+		assert _refused(lambda: pc.approve_claim(c["name"]), frappe.PermissionError)
+	finally:
+		frappe.set_user(me)  # nosemgrep: frappe-setuser -- restores the eval's own user
+	assert balance() == before, (balance(), before)
+	assert pc.pending_claims(PE)["count"] >= 1
+	pc.approve_claim(c["name"], note="seen on the telebirr statement")
+	pays = [p for p in frappe.get_doc("Folio", folio).payments if p.mode == "Mobile Money"]
+	assert len(pays) == 1 and float(pays[0].amount) == 1000, pays
+	assert "TB 12345678" in pays[0].reference, pays[0].reference
+	assert abs(balance() - (before - 1000)) < 0.01, (balance(), before)
+	assert _refused(lambda: pc.approve_claim(c["name"]))  # never twice
+	# four eyes: whoever recorded a claim can't approve it
+	mine = pc.record_claim(folio, "Mobile Money", "CBE Birr", "CBEB778899", 50)
+	assert _refused(lambda: pc.approve_claim(mine["name"]))
+
+
+@check("Bank transfer: receipt required, rejection posts nothing, reference reusable")
+def e9():
+	from kamra import payment_claims as pc
+
+	_property()
+	folio, _ = _folio("EVAL Transfer Guest", day=52)
+	before = frappe.db.get_value("Folio", folio, "balance")
+	bank = "Commercial Bank of Ethiopia"
+	assert _refused(lambda: pc.record_claim(folio, "Bank Transfer", bank, "FT2635900001", 2000))
+	c = pc.record_claim(folio, "Bank Transfer", bank, "FT2635900001", 2000,
+	                    receipt=_receipt())
+	assert c["has_receipt"], c
+	assert pc.claim_receipt(c["name"]).startswith("data:image/jpeg;base64,")
+	assert frappe.db.get_value("File", {"attached_to_doctype": "Payment Claim",
+	                                    "attached_to_name": c["name"]}, "is_private") == 1
+	assert _refused(lambda: pc.reject_claim(c["name"], ""))  # a reason is required
+	pc.reject_claim(c["name"], "not on the CBE statement")
+	assert frappe.db.get_value("Folio", folio, "balance") == before
+	assert not [p for p in frappe.get_doc("Folio", folio).payments
+	            if p.mode == "Bank Transfer"]
+	# a rejected reference can be claimed again (the guest typed it wrong)
+	again = pc.record_claim(folio, "Bank Transfer", bank, "FT2635900001", 2000,
+	                        receipt=_receipt())
+	assert again["status"] == "Unverified", again
+
+
+@check("Claims: countries without verified modes post every mode as before")
+def e10():
+	from kamra.localization import claim_modes, front_desk_vocabulary, pack_for
+	from kamra.payment_claims import refuse_unverified_mode
+	from kamra.scripts.eval_harness import P
+
+	assert claim_modes(pack_for(P), P) == {}, claim_modes(pack_for(P), P)
+	assert "Bank Transfer" in front_desk_vocabulary(pack_for(P), P)["payment_modes"]
+	refuse_unverified_mode(P, "Bank Transfer")  # no-op outside Ethiopia
+	# a property can replace the provider list
+	_property()
+	frappe.db.set_value("Property", PE, "mobile_money_providers", "telebirr\nHotel Wallet\n")
+	frappe.clear_document_cache("Property", PE)
+	assert claim_modes(pack_for(PE), PE)["Mobile Money"] == ["telebirr", "Hotel Wallet"]
+
+
 def run():
-	for fn in (e1, e2, e3, e4, e5, e6, e7):
+	for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10):
 		fn()

@@ -1531,9 +1531,9 @@ def add_folio_payment(folio: str, mode: str, amount: float,
 		frappe.throw("Amount must be positive.")
 	_pin_guard(folio, pin)
 	doc = frappe.get_doc("Folio", folio)
-	from kamra.business_date import get_business_date
-	from kamra.cashier import record_cashier_txn, require_open_session
-	bd = get_business_date(doc.property)
+	from kamra.payment_claims import refuse_unverified_mode
+	refuse_unverified_mode(doc.property, mode)
+	from kamra.cashier import require_open_session
 	sess = None
 	try:
 		sess = require_open_session(doc.property)
@@ -1541,6 +1541,20 @@ def add_folio_payment(folio: str, mode: str, amount: float,
 		if "Kamra Agent" not in frappe.get_roles() and \
 		   frappe.session.user != "Administrator":
 			raise
+	return post_folio_payment(doc, mode, amount, reference, kind, session=sess)
+
+
+def post_folio_payment(doc, mode: str, amount: float, reference: str | None,
+                       kind: str = "Payment", *, session: str | None = None,
+                       till: bool = True) -> dict:
+	"""Write a received payment onto the folio, its ledger and (till=True)
+	the cashier session. Not whitelisted: callers have checked who may post
+	it - add_folio_payment by role, PIN and open till; an approved Payment
+	Claim by Finance's approval, for money that never crossed the till."""
+	from kamra.business_date import get_business_date
+	from kamra.cashier import record_cashier_txn
+	sess = session
+	bd = get_business_date(doc.property)
 	doc.append("payments", {
 		"posting_date": bd,
 		"payment_kind": kind,
@@ -1552,9 +1566,10 @@ def add_folio_payment(folio: str, mode: str, amount: float,
 	_recalculate(doc)
 	doc.save()
 	pay = doc.payments[-1]
-	record_cashier_txn(
-		doc.property, "Payment", mode, float(amount),
-		folio=doc.name, reference=reference, session=sess)
+	if till:
+		record_cashier_txn(
+			doc.property, "Payment", mode, float(amount),
+			folio=doc.name, reference=reference, session=sess)
 	try:
 		from kamra.ledger import record_payment_ledger
 		record_payment_ledger(doc, pay.as_dict(), session=sess)

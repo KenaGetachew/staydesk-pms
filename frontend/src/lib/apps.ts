@@ -264,6 +264,8 @@ export const APPS: AppDef[] = [
       { to: "/cashier/board", label: "All Tills", icon: Landmark, group: "Cashier" },
       { to: "/cashier/sessions", label: "Sessions", icon: Clock, group: "Cashier" },
       { to: "/cashier/petty-cash", label: "Petty Cash", icon: Banknote, group: "Cashier" },
+      { to: "/cashier/verify", label: "Payments to Verify", icon: ShieldCheck, group: "Cashier",
+        keywords: ["Mobile money", "telebirr", "Bank transfer", "Unverified", "Approve payment"] },
       { to: "/cashier/shift-report", label: "Shift Report", icon: ScrollText, group: "Cashier" },
       { to: "/shifts", label: "Shift Handover", icon: Clock, group: "Cashier" },
       { to: "/cashier/fx", label: "Currency Desk", icon: Calculator, group: "Cashier" },

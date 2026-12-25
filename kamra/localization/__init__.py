@@ -130,7 +130,13 @@ def amount_in_words(pack, prop_doc, amount) -> str:
 
 GENERIC_ID_TYPES = ["Passport", "National ID", "Driving License", "Other"]
 GENERIC_PAYMENT_MODES = ["Cash", "Card", "Bank Transfer"]
-CANONICAL_PAYMENT_MODES = ("Cash", "Card", "UPI", "Bank Transfer")
+CANONICAL_PAYMENT_MODES = ("Cash", "Card", "UPI", "Mobile Money", "Bank Transfer")
+# Money the desk can't see land - mobile money, a bank transfer - is recorded
+# as a Payment Claim and only reaches the folio once Finance approves it.
+# A pack opts in with VERIFIED_MODES = {mode: [providers or banks]}; the
+# property can replace each list (one per line).
+CLAIM_MODE_FIELDS = {"Mobile Money": "mobile_money_providers",
+                     "Bank Transfer": "transfer_banks"}
 
 
 def id_types(pack, property: str | None = None) -> list[str]:
@@ -149,10 +155,26 @@ def payment_modes(pack) -> list[str]:
 	return [m for m in modes if m in CANONICAL_PAYMENT_MODES]
 
 
+def claim_modes(pack, property: str | None = None) -> dict[str, list[str]]:
+	"""Ways to pay that are held unverified until approved, each with the
+	providers (or banks) the desk picks from: {mode: [names]}. Empty when
+	the country posts every mode straight to the folio."""
+	out = {}
+	for mode, names in (getattr(pack, "VERIFIED_MODES", None) or {}).items():
+		if mode not in CLAIM_MODE_FIELDS:
+			continue
+		own = frappe.get_cached_value("Property", property,
+		                              CLAIM_MODE_FIELDS[mode]) if property else ""
+		rows = [line.strip() for line in (own or "").splitlines() if line.strip()]
+		out[mode] = rows or list(names)
+	return out
+
+
 def front_desk_vocabulary(pack, property: str | None = None) -> dict:
 	return {
 		"id_types": id_types(pack, property),
 		"payment_modes": payment_modes(pack),
+		"claim_modes": claim_modes(pack, property),
 		"default_nationality": getattr(pack, "DEFAULT_NATIONALITY", "") or "",
 		"adult_age": adult_age(pack),
 		"minor_ids": minor_ids(pack),
