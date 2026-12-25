@@ -17,6 +17,9 @@ interface Locale {
   id_types: string[]
   /** Ways to pay the desk offers - always canonical Folio Payment modes. */
   payment_modes: string[]
+  /** Modes held unverified until Finance approves them (Payment Claim),
+   *  each with the providers or banks the desk picks from. */
+  claim_modes: Record<string, string[]>
   default_nationality: string
   /** Under this age an occupant is a minor: name and age only. */
   adult_age: number
@@ -48,6 +51,7 @@ let cache: Locale = {
   tax_rates: [0, 5, 12, 18, 28],
   id_types: ["Aadhaar", "Passport", "Driving License", "Voter ID", "PAN", "Other"],
   payment_modes: ["Cash", "Card", "UPI", "Bank Transfer"],
+  claim_modes: {},
   default_nationality: "Indian",
   adult_age: 18,
   minor_ids: "foreign",

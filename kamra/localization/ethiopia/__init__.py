@@ -35,7 +35,20 @@ GUEST_REPORT = "the hotel guest register, kept for inspection by the police and 
 # under its own ID types
 ID_TYPES = ["Fayda National ID", "Kebele ID", "Passport", "Residence Permit",
             "Driving Licence"]
-PAYMENT_MODES = ["Cash", "Card", "Bank Transfer"]
+# Cash and card post at the till. Mobile money and bank transfers are
+# recorded with their reference (and the receipt) and held unverified until
+# Finance approves them: a screenshot is not money in the account.
+PAYMENT_MODES = ["Cash", "Card"]
+VERIFIED_MODES = {
+	"Mobile Money": ["telebirr", "CBE Birr", "M-Pesa", "eBirr", "HelloCash",
+	                 "Amole", "Kacha"],
+	"Bank Transfer": ["Commercial Bank of Ethiopia", "Awash Bank", "Dashen Bank",
+	                  "Bank of Abyssinia", "Hibret Bank", "Wegagen Bank",
+	                  "Nib International Bank", "Zemen Bank", "Oromia Bank",
+	                  "Bunna Bank", "Abay Bank", "Berhan Bank", "Enat Bank",
+	                  "Cooperative Bank of Oromia", "Global Bank Ethiopia",
+	                  "Amhara Bank", "Siinqee Bank"],
+}
 # the guest register is a paper-and-signature habit; the guided check-in
 # asks for the GRC by default, a property can still change its steps
 REGISTRATION_CARD_REQUIRED = True

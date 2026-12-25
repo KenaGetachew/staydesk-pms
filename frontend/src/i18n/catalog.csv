@@ -273,7 +273,7 @@ Anything worth remembering (optional),Anything worth remembering (optional),أي
 API key,API key,,screens/settings/cards.tsx,,needs_translation
 Appearance,Appearance,المظهر,screens/settings/cards.tsx,,translated
 applies to this browser only,applies to this browser only,ينطبق على هذا المتصفح فقط,screens/settings/cards.tsx,,translated
-Approve,Approve,,screens/CashierBoard.tsx,,needs_translation
+Approve,Approve,,components/PaymentClaims.tsx; screens/CashierBoard.tsx,,needs_translation
 approved by {name},approved by {name},بموافقة {name},screens/VoidAllowanceReport.tsx; screens/pos/PosSidePanel.tsx,name,translated
 Arabic switches the interface to right-to-left,Arabic switches the interface to right-to-left,,screens/settings/cards.tsx,,needs_translation
 Arr,Arr,وصول,screens/Dashboard.tsx; screens/Rooms.tsx,,translated
@@ -383,6 +383,7 @@ Business date {bd} · property time {now},Business date {bd} · property time {n
 Business date {d},Business date {d},تاريخ العمل {d},screens/AuditPack.tsx,d,translated
 Busy house,Busy house,,screens/RateCalendar.tsx,,needs_translation
 Busy house {p}%,Busy house {p}%,,components/RateOptions.tsx,p,needs_translation
+by,by,,components/PaymentClaims.tsx,,needs_translation
 By,By,بواسطة,screens/VoidAllowanceReport.tsx,,translated
 by {name},by {name},بواسطة {name},screens/pos/PosSidePanel.tsx,name,translated
 by {who},by {who},بواسطة {who},components/CheckInDialog.tsx,who,translated
@@ -786,6 +787,7 @@ Filter by status,Filter by status,,screens/settings/WebhooksPage.tsx,,needs_tran
 Filter rooms,Filter rooms,تصفية الغرف,screens/HousekeepingBoard.tsx,,translated
 Final reports,Final reports,التقارير النهائية,screens/AuditPack.tsx,,translated
 Finance,Finance,المالية,screens/Dashboard.tsx,,translated
+Finance approves these from,Finance approves these from,,components/PaymentClaims.tsx,,needs_translation
 Finance or a Hotel Admin can change these.,Finance or a Hotel Admin can change these.,,components/CreditTermsEditor.tsx,,needs_translation
 "Find a room across every property you manage, and book into whichever has space.","Find a room across every property you manage, and book into whichever has space.",اعثر على غرفة عبر كل عقار تديره، واحجز حيث يوجد مكان.,screens/CRS.tsx,,translated
 Find it under Arrivals on the stay date.,Find it under Arrivals on the stay date.,ابحث عنه تحت الوصول في تاريخ الإقامة.,components/BookingDialog.tsx,,translated
@@ -885,6 +887,7 @@ Held,Held,محجوز مؤقتًا,components/RoomDrawer.tsx; components/Security
 HELD,HELD,معلّق,screens/Kitchen.tsx,,translated
 Held (house use / VIP / maintenance),Held (house use / VIP / maintenance),محجوز (استخدام الفندق / VIP / صيانة),screens/TapeChart.tsx,,translated
 Held / out of service,Held / out of service,موقوفة / خارج الخدمة,components/RoomDrawer.tsx,,translated
+Held as unverified: the bill does not change until Finance approves it against the statement.,Held as unverified: the bill does not change until Finance approves it against the statement.,,components/PaymentClaims.tsx,,needs_translation
 Held late arrivals,Held late arrivals,وصول متأخر محجوز,screens/AuditPack.tsx,,translated
 Held on the guest folio as a liability - not revenue.,Held on the guest folio as a liability - not revenue.,محتجز في فاتورة النزيل كالتزام - وليس إيرادًا.,components/SecurityDepositPanel.tsx,,translated
 Here's what's happening today.,Here's what's happening today.,إليك ما يحدث اليوم.,screens/Today.tsx,,translated
@@ -892,6 +895,7 @@ Hidden,Hidden,مخفي,components/CustomizeToday.tsx,,translated
 Hide deactivated staff,Hide deactivated staff,,screens/settings/AccessPages.tsx,,needs_translation
 Hide for a week,Hide for a week,,components/SetupNag.tsx,,needs_translation
 Hide payload,Hide payload,,screens/settings/WebhooksPage.tsx,,needs_translation
+Hide receipt,Hide receipt,,components/PaymentClaims.tsx,,needs_translation
 History,History,السجل,components/RoomDrawer.tsx,,translated
 Hold bill,Hold bill,تعليق الفاتورة,screens/POS.tsx,,translated
 Holds also show on the Tape Chart and in,Holds also show on the Tape Chart and in,تظهر الإيقافات أيضًا في مخطط الحجوزات وفي,components/RoomDrawer.tsx,,translated
@@ -1019,6 +1023,7 @@ LATE,LATE,متأخر,screens/Kitchen.tsx,,translated
 Late check-out,Late check-out,مغادرة متأخرة,components/CheckOutDialog.tsx,,translated
 Later,Later,,screens/RateCalendar.tsx,,needs_translation
 Latest cleaning photos,Latest cleaning photos,أحدث صور التنظيف,components/RoomDrawer.tsx,,translated
+latest first,latest first,,screens/PaymentsToVerify.tsx,,needs_translation
 Latest on GitHub,Latest on GitHub,الأحدث على GitHub,screens/SystemHealth.tsx,,translated
 Laundry,Laundry,الغسيل,screens/HkApp.tsx; screens/Laundry.tsx,,translated
 Laundry pickup request,Laundry pickup request,طلب استلام غسيل,screens/Laundry.tsx,,translated
@@ -1073,6 +1078,8 @@ Meals,Meals,الوجبات,components/BookingDialog.tsx,,translated
 Menu,Menu,القائمة,screens/POS.tsx,,translated
 Minimum Nights,Minimum Nights,الحد الأدنى من الليالي,screens/Setup.tsx,,translated
 Missing,Missing,ناقص,components/CheckInDialog.tsx,,translated
+Mobile money and bank transfers,Mobile money and bank transfers,,components/PaymentClaims.tsx,,needs_translation
+"Mobile money and bank transfers recorded at the desk. Check each one on the statement, then approve it to post it to the guest's bill.","Mobile money and bank transfers recorded at the desk. Check each one on the statement, then approve it to post it to the guest's bill.",,screens/PaymentsToVerify.tsx,,needs_translation
 Mode,Mode,الوضع,screens/CashierShiftReport.tsx; screens/CashierTill.tsx,,translated
 Model,Model,,screens/settings/cards.tsx,,needs_translation
 Module,Module,,components/CommandPalette.tsx,,needs_translation
@@ -1287,6 +1294,7 @@ Nothing recent.,Nothing recent.,لا شيء حديث.,screens/Laundry.tsx,,trans
 Nothing sent yet,Nothing sent yet,,screens/settings/WebhooksPage.tsx,,needs_translation
 Nothing to invoice,Nothing to invoice,لا شيء للفوترة,components/CheckOutDialog.tsx,,translated
 Nothing to set up in Cashfree: every link reports back to,Nothing to set up in Cashfree: every link reports back to,,screens/settings/cards.tsx,,needs_translation
+Nothing waiting. Every recorded payment has been checked.,Nothing waiting. Every recorded payment has been checked.,,screens/PaymentsToVerify.tsx,,needs_translation
 Nothing was sent to the kitchen. A reason is enough.,Nothing was sent to the kitchen. A reason is enough.,لم يُرسل شيء إلى المطبخ. يكفي ذكر السبب.,screens/pos/VoidApproval.tsx,,translated
 Nothing yet.,Nothing yet.,لا شيء بعد.,screens/Banquet.tsx,,translated
 Notification sound,Notification sound,صوت الإشعارات,components/AlertSettings.tsx,,translated
@@ -1439,6 +1447,7 @@ Payment recorded.,Payment recorded.,تم تسجيل الدفعة.,components/Roo
 Payment terms,Payment terms,,components/CreditTermsEditor.tsx,,needs_translation
 Payments,Payments,المدفوعات,screens/FolioView.tsx; screens/settings/cards.tsx,,translated
 Payments are handled by the hotel's payment gateway; the hotel does not see your card.,Payments are handled by the hotel's payment gateway; the hotel does not see your card.,تتم المدفوعات عبر بوابة الدفع الخاصة بالفندق؛ ولا يطّلع الفندق على بطاقتك.,components/PrivacyNotice.tsx,,translated
+Payments to verify,Payments to verify,,components/PaymentClaims.tsx; screens/PaymentsToVerify.tsx,,needs_translation
 People only,People only,الأشخاص فقط,screens/Agents.tsx,,translated
 Per-item prices the app quotes and bills from. A blank express price uses the multiplier in Settings → Housekeeping.,Per-item prices the app quotes and bills from. A blank express price uses the multiplier in Settings → Housekeeping.,,screens/Laundry.tsx,,needs_translation
 Pets,Pets,,components/BookingDialog.tsx,,needs_translation
@@ -1537,6 +1546,7 @@ Property name *,Property name *,اسم العقار *,screens/Setup.tsx,,transla
 Property time,Property time,وقت المنشأة,screens/EndOfDayWizard.tsx,,translated
 "property-specific guidance - upsell priorities, tone","property-specific guidance - upsell priorities, tone",,screens/settings/cards.tsx,,needs_translation
 Provider,Provider,,screens/settings/cards.tsx,,needs_translation
+Provider / Bank,Provider / Bank,,components/PaymentClaims.tsx,,needs_translation
 Provisional Bill,Provisional Bill,فاتورة مؤقتة,screens/FolioView.tsx,,translated
 Queued to resend.,Queued to resend.,,screens/settings/WebhooksPage.tsx,,needs_translation
 Quick check out {n} zero-balance departures,Quick check out {n} zero-balance departures,خروج سريع لـ {n} مغادرين برصيد صفر,screens/EndOfDayWizard.tsx,n,translated
@@ -1575,6 +1585,9 @@ Reason for the override (logged with your name),Reason for the override (logged 
 "Reason, e.g. guest left","Reason, e.g. guest left",السبب، مثل: غادر الضيف,screens/pos/VoidApproval.tsx,,translated
 Reason…,Reason…,السبب…,screens/pos/VoidApproval.tsx,,translated
 Recall,Recall,استدعاء,screens/Kitchen.tsx,,translated
+Receipt,Receipt,,components/PaymentClaims.tsx,,needs_translation
+Receipt photo (optional),Receipt photo (optional),,components/PaymentClaims.tsx,,needs_translation
+Receipt photo (required),Receipt photo (required),,components/PaymentClaims.tsx,,needs_translation
 receivable,receivable,مستحقات,screens/Dashboard.tsx,,translated
 Received,Received,المستلم,components/DepositPanel.tsx; screens/CashierBoard.tsx,,translated
 Recent,Recent,حديث,screens/Laundry.tsx; screens/POS.tsx,,translated
@@ -1585,14 +1598,17 @@ Recent transactions,Recent transactions,معاملات حديثة,screens/Cashie
 Reconcile,Reconcile,,screens/GoLiveImport.tsx,,needs_translation
 Record,Record,تسجيل,screens/FolioView.tsx,,translated
 Record {amt},Record {amt},تسجيل {amt},components/DepositPanel.tsx,amt,translated
+Record {mode},Record {mode},,components/PaymentClaims.tsx,mode,needs_translation
 Record a payment,Record a payment,تسجيل دفعة,screens/FolioView.tsx,,translated
+Record for verification,Record for verification,,components/PaymentClaims.tsx,,needs_translation
 Record payment,Record payment,تسجيل دفعة,components/DepositPanel.tsx; components/RoomStayPanels.tsx,,translated
+recorded by,recorded by,,components/PaymentClaims.tsx,,needs_translation
 "Red bills were never sent. Send them, or cancel with a reason.","Red bills were never sent. Send them, or cancel with a reason.",الفواتير الحمراء لم تُرسل أبدًا. أرسلها أو ألغها مع ذكر السبب.,screens/POS.tsx,,translated
-Ref,Ref,مرجع,screens/CashierTill.tsx,,translated
+Ref,Ref,مرجع,components/PaymentClaims.tsx; screens/CashierTill.tsx,,translated
 Reference,Reference,المرجع,components/BookingDialog.tsx,,translated
 "Reference (birthday, complaint #, promo…)","Reference (birthday, complaint #, promo…)",,screens/POS.tsx; screens/pos/SettleSheet.tsx,,needs_translation
 Reference (optional),Reference (optional),مرجع (اختياري),components/CheckOutDialog.tsx; components/RoomStayPanels.tsx; screens/FolioView.tsx,,translated
-Refresh,Refresh,تحديث,components/CheckInDialog.tsx; screens/HkApp.tsx; screens/HousekeepingBoard.tsx; screens/Kitchen.tsx; screens/Rooms.tsx; screens/SystemHealth.tsx,,translated
+Refresh,Refresh,تحديث,components/CheckInDialog.tsx; screens/HkApp.tsx; screens/HousekeepingBoard.tsx; screens/Kitchen.tsx; screens/PaymentsToVerify.tsx; screens/Rooms.tsx; screens/SystemHealth.tsx,,translated
 Refund,Refund,استرداد,components/GatewayPayments.tsx; screens/FolioView.tsx,,translated
 Refund {amount},Refund {amount},رد {amount},components/CheckOutDialog.tsx,amount,translated
 Refund {amt},Refund {amt},استرداد {amt},components/SecurityDepositPanel.tsx,amt,translated
@@ -1607,6 +1623,7 @@ Region *,Region *,,screens/Setup.tsx,,needs_translation
 Registration card,Registration card,بطاقة التسجيل,components/CheckInDialog.tsx; components/RoomDrawer.tsx; screens/RegistrationCard.tsx; screens/Today.tsx; screens/settings/cards.tsx,,translated
 Registration card - your signature,Registration card - your signature,بطاقة التسجيل - توقيعك,screens/PublicCheckin.tsx,,translated
 Registration checklist,Registration checklist,قائمة التسجيل,screens/RegistrationCard.tsx,,translated
+Reject,Reject,,components/PaymentClaims.tsx,,needs_translation
 Release notes,Release notes,ملاحظات الإصدار,screens/SystemHealth.tsx,,translated
 Remind me later,Remind me later,ذكّرني لاحقاً,components/UpdateNag.tsx,,translated
 Remove,Remove,إزالة,screens/HkApp.tsx; screens/KitchenPrinters.tsx; screens/POS.tsx; screens/Setup.tsx,,translated
@@ -1984,6 +2001,7 @@ This printer prints,This printer prints,,screens/KitchenPrinters.tsx,,needs_tran
 This property,This property,هذا العقار,screens/Dashboard.tsx,,translated
 "This property deletes ID scans at checkout and keeps only the last 4 digits. The profile keeps the type, dates and that the ID was verified. Ask for the ID again on a new stay.","This property deletes ID scans at checkout and keeps only the last 4 digits. The profile keeps the type, dates and that the ID was verified. Ask for the ID again on a new stay.",يحذف هذا العقار صور الهوية عند المغادرة ويحتفظ بآخر 4 أرقام فقط. يحتفظ الملف بالنوع والتواريخ وبأن الهوية جرى التحقق منها. اطلب الهوية مجددًا عند إقامة جديدة.,components/GuestDocuments.tsx,,translated
 This property only - switch hotel in the header to see another.,This property only - switch hotel in the header to see another.,,screens/PettyCash.tsx,,needs_translation
+"This property posts every payment straight to the bill, so nothing waits here.","This property posts every payment straight to the bill, so nothing waits here.",,screens/PaymentsToVerify.tsx,,needs_translation
 This room is in service.,This room is in service.,هذه الغرفة في الخدمة.,components/RoomDrawer.tsx,,translated
 "This room is not cleaned yet. Pick a clean room, or ask housekeeping first.","This room is not cleaned yet. Pick a clean room, or ask housekeeping first.",هذه الغرفة لم تنظف بعد. اختر غرفة نظيفة، أو اسأل التدبير المنزلي أولا.,components/CheckInDialog.tsx,,translated
 "This sets currency {currency}, time zone {tz}, and {tax} invoices.","This sets currency {currency}, time zone {tz}, and {tax} invoices.",,screens/Setup.tsx,currency tz tax,needs_translation
@@ -2029,6 +2047,7 @@ Total {cur},Total {cur},الإجمالي {cur},screens/Billing.tsx; screens/Foli
 Total before tax,Total before tax,الإجمالي قبل الضريبة,screens/pos/PosSidePanel.tsx,,translated
 total spend / guest · {pax} pax,total spend / guest · {pax} pax,إجمالي الإنفاق / ضيف · {pax} ضيف,screens/Reports.tsx,pax,translated
 "total, taxes in","total, taxes in",الإجمالي شامل الضرائب,screens/CRS.tsx,,translated
+Transaction reference (from the SMS or receipt),Transaction reference (from the SMS or receipt),,components/PaymentClaims.tsx,,needs_translation
 Trigger,Trigger,المشغّل,screens/EndOfDay.tsx,,translated
 Two club sandwiches,Two club sandwiches,شطيرتا كلوب,components/RoomStayPanels.tsx,,translated
 Txns,Txns,,screens/CashierShiftReport.tsx,,needs_translation
@@ -2073,6 +2092,7 @@ View Hotel House Rules & Policies,View Hotel House Rules & Policies,عرض قو�
 View ID scan,View ID scan,عرض صورة الهوية,components/GuestDocuments.tsx,,translated
 View only. {roles} can change these.,View only. {roles} can change these.,,screens/settings/ModulePage.tsx,roles,needs_translation
 View or print,View or print,عرض أو طباعة,components/CheckOutDialog.tsx,,translated
+View receipt,View receipt,,components/PaymentClaims.tsx,,needs_translation
 View update,View update,عرض التحديث,components/UpdateNag.tsx,,translated
 Villa,Villa,فيلا,screens/Setup.tsx,,translated
 VIP,VIP,VIP,components/BookingDialog.tsx; screens/Guests.tsx; screens/HkApp.tsx; screens/TapeChart.tsx; screens/pos/PosSidePanel.tsx,,translated
@@ -2146,6 +2166,7 @@ Why business went away,Why business went away,لماذا ذهب العمل,scree
 Why is it being reopened?,Why is it being reopened?,,screens/Tickets.tsx,,needs_translation
 Why this total,Why this total,,components/CheckOutDialog.tsx,,needs_translation
 Why?,Why?,لماذا؟,components/RoomDrawer.tsx,,translated
+Why? (e.g. not on the bank statement),Why? (e.g. not on the bank statement),,components/PaymentClaims.tsx,,needs_translation
 Wi-Fi,Wi-Fi,واي فاي,components/CheckInDialog.tsx,,translated
 Wi-Fi and stay info,Wi-Fi and stay info,الواي فاي ومعلومات الإقامة,components/CheckInDialog.tsx; screens/settings/cards.tsx,,translated
 Wi-Fi password,Wi-Fi password,كلمة مرور الواي فاي,components/CheckInDialog.tsx,,translated
