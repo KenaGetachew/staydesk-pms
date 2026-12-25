@@ -1,5 +1,5 @@
 app_name = "kamra"
-app_title = "Kamra"
+app_title = "StayDesk"
 app_publisher = "HeyKoala"
 app_description = (
 	"Open-source, AI-native hotel PMS — front desk, direct booking, "
@@ -10,17 +10,17 @@ app_email = "hello@kamrapms.com"
 app_license = "agpl-3.0"
 
 # Branding shown in the Desk navbar, app switcher and marketplace listing.
-app_logo_url = "/assets/kamra/kamra-mark.svg"
+app_logo_url = "/assets/kamra/staydesk-mark.svg"
 app_icon = "octicon octicon-home"
-app_color = "#1E7B4F"
+app_color = "#0D5C63"
 
 # The product UI is the React SPA at /kamra; surface it in the Apps launcher
 # (and the /apps grid) so users land on it instead of the Desk.
 add_to_apps_screen = [
 	{
 		"name": "kamra",
-		"logo": "/assets/kamra/kamra-mark.svg",
-		"title": "Kamra",
+		"logo": "/assets/kamra/staydesk-mark.svg",
+		"title": "StayDesk",
 		"route": "/kamra",
 	}
 ]
@@ -44,6 +44,9 @@ scheduler_events = {
 			# group blocks past their cutoff give unpicked rooms back to sale
 			"kamra.group_blocks.release_expired_blocks",
 			"kamra.no_show.release_non_guaranteed_arrivals",
+			# ask the gateway about links still pending, so a missed
+			# webhook never loses a payment; stale ones expire
+			"kamra.payments.sweep_pending_transactions",
 		],
 		# 08:30 - the banquet team's morning list: follow-ups gone quiet,
 		# tentative holds about to lapse, payments due, event orders missing
@@ -252,7 +255,7 @@ _PROPERTY_SCOPED = (
 	"Ingredient", "Ingredient Ledger Entry", "Ingredient Stock", "Kitchen Printer",
 	"Laundry Order", "Laundry Rate", "Lost And Found Item", "MCP OAuth Grant",
 	"Meal Plan", "Menu Item", "Night Audit Run", "Outbound Webhook",
-	"Outbound Webhook Delivery", "Payment Gateway Settings",
+	"Outbound Webhook Delivery", "Payment Gateway Settings", "Payment Gateway Transaction",
 	"Petty Cash Voucher", "POS Order", "POS Outlet", "POS Table Reservation",
 	"Print Job",
 	"Proforma Folio", "Property Setting", "Rate Guardrail", "Rate Plan",
