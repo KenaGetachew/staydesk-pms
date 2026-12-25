@@ -476,9 +476,95 @@ def e10():
 	_property()
 	frappe.db.set_value("Property", PE, "mobile_money_providers", "telebirr\nHotel Wallet\n")
 	frappe.clear_document_cache("Property", PE)
-	assert claim_modes(pack_for(PE), PE)["Mobile Money"] == ["telebirr", "Hotel Wallet"]
+	try:
+		assert claim_modes(pack_for(PE), PE)["Mobile Money"] == ["telebirr", "Hotel Wallet"]
+	finally:  # later checks use the country's list
+		frappe.db.set_value("Property", PE, "mobile_money_providers", None)
+		frappe.clear_document_cache("Property", PE)
+
+
+def _near(a, b):
+	return abs(float(a) - float(b)) < 0.005
+
+
+@check("Payments report: by mode, online payments matched to folio postings, claims")
+def e11():
+	from unittest.mock import patch
+
+	from kamra import payment_claims as pc
+	from kamra import payments
+	from kamra.api import add_folio_payment
+	from kamra.reports import payments_report
+
+	_property()
+	_chapa_settings()
+	folio, _ = _folio("EVAL Report Guest", day=54)
+	span = {"from_date": "2000-01-01", "to_date": "2100-12-31"}
+	net = lambda r, m: next((x["net"] for x in r["folio"] if x["mode"] == m), 0)
+	before = payments_report(PE, **span)
+
+	add_folio_payment(folio, "Cash", 500)
+	me = frappe.session.user
+	frappe.set_user(_desk_user())  # nosemgrep: frappe-setuser -- eval switches to its own scoped desk user
+	try:
+		paid = pc.record_claim(folio, "Mobile Money", "telebirr", "TBREPORT01", 300)
+		pc.record_claim(folio, "Mobile Money", "M-Pesa", "MPREPORT02", 40)
+	finally:
+		frappe.set_user(me)  # nosemgrep: frappe-setuser -- restores the eval's own user
+	pc.approve_claim(paid["name"])
+	link, _ = _link(folio, amount=1500)
+	tx_ref = link["link_id"]
+	body, headers = _event(tx_ref)
+	with patch("requests.get", _verified(tx_ref)):
+		assert payments.handle_webhook("Chapa", body, headers)["posted"]
+
+	after = payments_report(PE, **span)
+	assert _near(net(after, "Cash") - net(before, "Cash"), 500), after["folio"]
+	assert _near(net(after, "Mobile Money") - net(before, "Mobile Money"), 300), after["folio"]
+	assert _near(net(after, "Payment Link") - net(before, "Payment Link"), 1500), after["folio"]
+	assert _near(after["totals"]["folio"] - before["totals"]["folio"], 2300), after["totals"]
+	row = next(o for o in after["online"] if o["tx_ref"] == tx_ref)
+	assert row["status"] == "Success" and row["matched"] and _near(row["posted"], 1500), row
+	c0, c1 = before["claims"], after["claims"]
+	assert _near(c1["waiting"]["total"] - c0["waiting"]["total"], 40), c1
+	assert c1["approved"]["count"] - c0["approved"]["count"] == 1, c1
+	# money the gateway took that never reached the folio is flagged
+	frappe.db.sql("DELETE FROM `tabFolio Payment` WHERE parent = %s AND reference = %s",
+	              (folio, tx_ref))
+	broken = payments_report(PE, **span)
+	assert not next(o for o in broken["online"] if o["tx_ref"] == tx_ref)["matched"]
+	assert broken["unmatched_online"] >= 1
+
+
+@check("End of Day: flags payments waiting for verification and unpaid links")
+def e12():
+	from frappe.utils import nowdate
+
+	from kamra import payment_claims as pc
+	from kamra.night_audit import run_checks
+
+	_property()
+	_chapa_settings()
+	folio, _ = _folio("EVAL EOD Guest", day=56)
+	me = frappe.session.user
+	frappe.set_user(_desk_user())  # nosemgrep: frappe-setuser -- eval switches to its own scoped desk user
+	try:
+		c = pc.record_claim(folio, "Bank Transfer", "Awash Bank", "AWEOD00001", 900,
+		                    receipt=_receipt())
+	finally:
+		frappe.set_user(me)  # nosemgrep: frappe-setuser -- restores the eval's own user
+	link, _ = _link(folio, amount=700)
+	checks = {x["key"]: x for x in run_checks(PE, nowdate())}
+	waiting = checks["unverified_payments"]
+	assert waiting["severity"] == "warn", waiting
+	assert any(i["claim"] == c["name"] for i in waiting["items"]), waiting["items"]
+	pending = checks["pending_online_payments"]
+	assert any(i["tx_ref"] == link["link_id"] for i in pending["items"]), pending["items"]
+	pc.reject_claim(c["name"], "not on the Awash statement")
+	checks = {x["key"]: x for x in run_checks(PE, nowdate())}
+	assert not any(i["claim"] == c["name"] for i in checks["unverified_payments"]["items"])
 
 
 def run():
-	for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10):
+	for fn in (e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12):
 		fn()

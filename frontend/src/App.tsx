@@ -74,6 +74,7 @@ const CashierSessions = lazy(() => import("./screens/CashierSessions"))
 const CashierBoard = lazy(() => import("./screens/CashierBoard"))
 const PettyCash = lazy(() => import("./screens/PettyCash"))
 const PaymentsToVerify = lazy(() => import("./screens/PaymentsToVerify"))
+const PaymentsReport = lazy(() => import("./screens/PaymentsReport"))
 const CashierShiftReport = lazy(() => import("./screens/CashierShiftReport"))
 const Ledgers = lazy(() => import("./screens/Ledgers"))
 const FolioHistory = lazy(() => import("./screens/FolioHistory"))
@@ -266,6 +267,7 @@ export default function App() {
           <Route path="cashier/board" element={<CashierBoard />} />
           <Route path="cashier/petty-cash" element={<PettyCash />} />
           <Route path="cashier/verify" element={<PaymentsToVerify />} />
+          <Route path="cashier/payments" element={<PaymentsReport />} />
           <Route path="cashier/shift-report" element={<CashierShiftReport />} />
           <Route path="cashier/fx" element={<CurrencyDesk />} />
           <Route path="ledgers" element={<Ledgers />} />

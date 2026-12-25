@@ -499,3 +499,108 @@ def sla_report(property: str, from_date: str, to_date: str):
 		"open_total": len(open_all),
 		"unassigned_open": sum(1 for t in open_all if not t.assigned_to_user),
 	}
+
+
+@frappe.whitelist()
+@require_roles("Finance", "Hotel Admin", "Night Auditor")
+def payments_report(property: str, from_date: str | None = None,
+                    to_date: str | None = None):
+	"""Every way money came in, and went back, over business dates - for
+	Finance's daily close. Read from the posted rows themselves:
+
+	- folio payments by mode (rooms, deposits, approved mobile money and
+	  transfers, gateway links), received and refunded
+	- restaurant and bar takings paid at the outlet, by mode
+	- each online payment, matched to the folio posting it made
+	- mobile money and transfers still waiting for verification
+	"""
+	from frappe.utils import flt
+
+	from kamra.business_date import get_business_date
+	from kamra.crs import assert_property_access
+
+	assert_property_access(property)
+	to_date = str(getdate(to_date or get_business_date(property)))
+	from_date = str(getdate(from_date or to_date))
+	if from_date > to_date:
+		frappe.throw("The start date is after the end date.")
+	span = {"p": property, "f": from_date, "t": to_date}
+
+	def by_mode(rows):
+		out = [{"mode": r.mode or "Other", "count": int(r.n),
+		        "received": flt(r.received, 2), "refunded": flt(r.refunded, 2),
+		        "net": flt(flt(r.received) - flt(r.refunded), 2)} for r in rows]
+		return sorted(out, key=lambda r: -r["net"])
+
+	folio = by_mode(frappe.db.sql("""
+		SELECT fp.mode, COUNT(*) AS n,
+		       COALESCE(SUM(CASE WHEN fp.amount > 0 THEN fp.amount END), 0) AS received,
+		       COALESCE(-SUM(CASE WHEN fp.amount < 0 THEN fp.amount END), 0) AS refunded
+		FROM `tabFolio Payment` fp
+		JOIN `tabFolio` f ON f.name = fp.parent AND fp.parenttype = 'Folio'
+		WHERE f.property = %(p)s AND fp.posting_date BETWEEN %(f)s AND %(t)s
+		GROUP BY fp.mode""", span, as_dict=True))
+	# outlet bills paid at the outlet; a bill charged to a room is already
+	# in the folio rows above
+	outlet = by_mode(frappe.db.sql("""
+		SELECT mode, COUNT(*) AS n,
+		       COALESCE(SUM(CASE WHEN amount > 0 THEN amount END), 0) AS received,
+		       COALESCE(-SUM(CASE WHEN amount < 0 THEN amount END), 0) AS refunded
+		FROM `tabCashier Transaction`
+		WHERE property = %(p)s AND business_date BETWEEN %(f)s AND %(t)s
+		  AND kind IN ('Payment', 'Refund') AND IFNULL(pos_order, '') != ''
+		  AND IFNULL(folio, '') = ''
+		GROUP BY mode""", span, as_dict=True))
+
+	online = []
+	for r in frappe.db.sql("""
+		SELECT name, gateway, folio, purpose, status, amount, currency,
+		       refunded_amount, gateway_reference, paid_on, creation
+		FROM `tabPayment Gateway Transaction`
+		WHERE property = %(p)s
+		  AND DATE(COALESCE(paid_on, creation)) BETWEEN %(f)s AND %(t)s
+		ORDER BY COALESCE(paid_on, creation)""", span, as_dict=True):
+		posted = flt(frappe.db.sql("""
+			SELECT COALESCE(SUM(amount), 0) FROM `tabFolio Payment`
+			WHERE parent = %s AND parenttype = 'Folio' AND reference = %s
+			  AND amount > 0""", (r.folio, r.name))[0][0], 2) if r.folio else 0.0
+		paid = r.status in ("Success", "Partly Refunded", "Refunded")
+		online.append({
+			"tx_ref": r.name, "gateway": r.gateway, "folio": r.folio,
+			"guest_name": frappe.db.get_value("Folio", r.folio, "guest_name") if r.folio else None,
+			"purpose": r.purpose, "status": r.status, "amount": flt(r.amount, 2),
+			"refunded": flt(r.refunded_amount, 2), "posted": posted,
+			"gateway_reference": r.gateway_reference,
+			"at": str(r.paid_on or r.creation),
+			# paid at the gateway must mean posted on the folio, to the cent
+			"matched": abs(posted - flt(r.amount, 2)) < 0.005 if paid else posted == 0,
+		})
+
+	def reviewed(status):
+		return frappe.db.sql("""
+			SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total
+			FROM `tabPayment Claim`
+			WHERE property = %(p)s AND status = %(s)s
+			  AND DATE(reviewed_at) BETWEEN %(f)s AND %(t)s""",
+			{**span, "s": status}, as_dict=True)[0]
+	waiting = frappe.db.sql("""
+		SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS total
+		FROM `tabPayment Claim` WHERE property = %(p)s AND status = 'Unverified'
+		""", span, as_dict=True)[0]
+	approved, rejected = reviewed("Approved"), reviewed("Rejected")
+
+	folio_net = flt(sum(r["net"] for r in folio), 2)
+	outlet_net = flt(sum(r["net"] for r in outlet), 2)
+	return {
+		"property": property, "from_date": from_date, "to_date": to_date,
+		"currency": frappe.get_cached_value("Property", property, "currency"),
+		"folio": folio, "outlet": outlet, "online": online,
+		"unmatched_online": sum(1 for o in online if not o["matched"]),
+		"claims": {
+			"waiting": {"count": int(waiting.n), "total": flt(waiting.total, 2)},
+			"approved": {"count": int(approved.n), "total": flt(approved.total, 2)},
+			"rejected": {"count": int(rejected.n), "total": flt(rejected.total, 2)},
+		},
+		"totals": {"folio": folio_net, "outlet": outlet_net,
+		           "net": flt(folio_net + outlet_net, 2)},
+	}

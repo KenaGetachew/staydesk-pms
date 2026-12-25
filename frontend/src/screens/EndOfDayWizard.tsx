@@ -830,6 +830,39 @@ export default function EndOfDayWizard() {
             }
           />
         </CheckBlock>
+        {checks.unverified_payments && (
+          <CheckBlock check={checks.unverified_payments} state={state} onAck={ack}>
+            <StepTable
+              cols={[
+                { key: "entered_at", label: "Recorded", render: (r) => String(r.entered_at ?? "").slice(0, 16) },
+                { key: "guest_name", label: "Guest" },
+                { key: "mode", label: "Mode" },
+                { key: "provider", label: "Provider / bank" },
+                { key: "reference", label: "Reference" },
+                { key: "amount", label: "Amount", kind: "money" },
+                { key: "folio", label: "Folio", render: folioLink },
+              ]}
+              rows={checks.unverified_payments.items ?? []}
+              empty="No payment is waiting for verification."
+            />
+          </CheckBlock>
+        )}
+        {checks.pending_online_payments && (
+          <CheckBlock check={checks.pending_online_payments} state={state} onAck={ack}>
+            <StepTable
+              cols={[
+                { key: "sent_at", label: "Sent", render: (r) => String(r.sent_at ?? "").slice(0, 16) },
+                { key: "guest_name", label: "Guest" },
+                { key: "gateway", label: "Gateway" },
+                { key: "purpose", label: "For" },
+                { key: "amount", label: "Amount", kind: "money" },
+                { key: "folio", label: "Folio", render: folioLink },
+              ]}
+              rows={checks.pending_online_payments.items ?? []}
+              empty="Every payment link sent has been paid or closed."
+            />
+          </CheckBlock>
+        )}
         <div>
           <h3 className="mb-2 text-sm font-semibold text-zinc-800">{t("Expected vs counted")}</h3>
           <DataTable
