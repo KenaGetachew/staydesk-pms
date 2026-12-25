@@ -148,7 +148,7 @@ def _normalize_companies(csv_text: str):
 	if "company_name" not in mapping:
 		return headers, mapping, [], [{
 			"row": 0, "name": "",
-			"error": "Couldn't find a Company Name column. Use Kamra's "
+			"error": "Couldn't find a Company Name column. Use StayDesk's "
 			         "companies template."}]
 	rows, issues, seen = [], [], set()
 	for i, r in enumerate(raw, start=1):
@@ -379,7 +379,7 @@ def _normalize_opening(property: str, csv_text: str):
 		return headers, mapping, [], [{
 			"row": 0, "type": "", "who": "",
 			"error": "Couldn't find column(s) for: " + ", ".join(missing)
-			         + ". Use Kamra's opening-balance template."}], True
+			         + ". Use StayDesk's opening-balance template."}], True
 	dayfirst = _detect_dayfirst(
 		[r.get(mapping.get(f, ""), "") for r in raw
 		 for f in ("check_in", "invoice_date")])
@@ -789,13 +789,13 @@ def _compare(cat: str, label: str, file_map: dict, kamra_map: dict,
 	problems = []
 	for k, amt in file_map.items():
 		if k not in kamra_map:
-			problems.append(f"{name_of(k)}: {amt:,.2f} in the file, not in Kamra")
+			problems.append(f"{name_of(k)}: {amt:,.2f} in the file, not in StayDesk")
 		elif not _same(kamra_map[k], amt):
 			problems.append(f"{name_of(k)}: file {amt:,.2f}, "
-			                f"Kamra {kamra_map[k]:,.2f}")
+			                f"StayDesk {kamra_map[k]:,.2f}")
 	for k, amt in kamra_map.items():
 		if k not in file_map:
-			problems.append(f"{name_of(k)}: {amt:,.2f} in Kamra, not in the file")
+			problems.append(f"{name_of(k)}: {amt:,.2f} in StayDesk, not in the file")
 	ft, kt = _money(sum(file_map.values())), _money(sum(kamra_map.values()))
 	return {
 		"category": cat, "label": label,
@@ -830,7 +830,7 @@ def reconcile(property: str, opening_csv: str | None = None,
 			"property": property,
 			"idempotency_key": ("in", list(keys) or [""])},
 			pluck="idempotency_key"))
-		problems = [f"{r['guest_name']} {r['check_in']}: not in Kamra"
+		problems = [f"{r['guest_name']} {r['check_in']}: not in StayDesk"
 		            for k, r in keys.items() if k not in found]
 		if len(keys) < len(rows):
 			problems.append(f"{len(rows) - len(keys)} row(s) repeat another "
@@ -849,7 +849,7 @@ def reconcile(property: str, opening_csv: str | None = None,
 		for r in rows:
 			name = _find_company(r["company_name"])
 			if not name:
-				problems.append(f"{r['company_name']}: not in Kamra")
+				problems.append(f"{r['company_name']}: not in StayDesk")
 				continue
 			found += 1
 			credit = frappe.db.get_value("Corporate Account", name,

@@ -833,7 +833,6 @@ Full screen till,Full screen till,صندوق بملء الشاشة,screens/POS.t
 Gender,Gender,الجنس,screens/RegistrationCard.tsx,,translated
 Generate all invoices,Generate all invoices,إصدار كل الفواتير,components/CheckOutDialog.tsx,,translated
 Generate invoices & finish,Generate invoices & finish,,components/CheckOutDialog.tsx,,needs_translation
-Get your own Kamra →,Get your own Kamra →,احصل على كامرا الخاص بك ←,AppShell.tsx,,translated
 GitHub releases,GitHub releases,إصدارات GitHub,screens/SystemHealth.tsx,,translated
 "Give a clean, empty room of the booked type, or keep the room already assigned.","Give a clean, empty room of the booked type, or keep the room already assigned.",أعط غرفة نظيفة وفارغة من النوع المحجوز، أو أبق الغرفة المخصصة مسبقا.,components/CheckInDialog.tsx,,translated
 Give the guest the cancellation number.,Give the guest the cancellation number.,أعطِ الضيف رقم الإلغاء.,components/CancelPanel.tsx,,translated
