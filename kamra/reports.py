@@ -499,3 +499,73 @@ def sla_report(property: str, from_date: str, to_date: str):
 		"open_total": len(open_all),
 		"unassigned_open": sum(1 for t in open_all if not t.assigned_to_user),
 	}
+
+
+@frappe.whitelist()
+@require_roles("Front Desk", "Finance", "Night Auditor", "Hotel Admin")
+def guest_register(property: str, date: str | None = None):
+	"""Everyone who slept in the hotel on a night - the register the police
+	and immigration may inspect. One row per person: the booked guest and
+	each occupant on the stay, with nationality and ID; foreign nationals
+	flagged with passport, visa and entry date. "On the night of D" means
+	checked in on or before D and leaving after it."""
+	from kamra.business_date import get_business_date
+	from kamra.crs import assert_property_access
+	from kamra.localization import pack_for
+
+	assert_property_access(property)
+	date = str(getdate(date or get_business_date(property)))
+	home = (getattr(pack_for(property), "DEFAULT_NATIONALITY", "") or "").strip().lower()
+
+	def foreign(nationality):
+		n = (nationality or "").strip().lower()
+		return None if not n else (bool(home) and n != home)
+
+	stays = frappe.get_all(
+		"Reservation",
+		filters={"property": property, "status": ("in", ("Checked In", "Checked Out")),
+		         "check_in_date": ("<=", date), "check_out_date": (">", date)},
+		fields=["name", "guest", "guest_name", "room", "check_in_date",
+		        "check_out_date", "purpose", "adults", "children"],
+		order_by="room asc", limit_page_length=0)
+	rows = []
+	for s in stays:
+		room = frappe.db.get_value("Room", s.room, "room_number") if s.room else None
+		g = frappe.db.get_value(
+			"Guest", s.guest,
+			["full_name", "nationality", "id_type", "id_number", "phone",
+			 "date_of_birth", "gender", "visa_type", "visa_number",
+			 "visa_expiry_date", "entry_date"], as_dict=True) or {}
+		base = {"reservation": s.name, "room": room,
+		        "arrival": str(s.check_in_date), "departure": str(s.check_out_date),
+		        "purpose": s.purpose}
+		rows.append({
+			**base, "role": "Guest",
+			"name": g.get("full_name") or s.guest_name,
+			"nationality": g.get("nationality"), "foreign": foreign(g.get("nationality")),
+			"id_type": g.get("id_type"), "id_number": g.get("id_number"),
+			"phone": g.get("phone"), "gender": g.get("gender"),
+			"date_of_birth": str(g.get("date_of_birth") or "") or None,
+			"visa_type": g.get("visa_type"), "visa_number": g.get("visa_number"),
+			"visa_expiry_date": str(g.get("visa_expiry_date") or "") or None,
+			"entry_date": str(g.get("entry_date") or "") or None,
+		})
+		for o in frappe.get_all(
+				"Stay Occupant", filters={"parent": s.name, "parenttype": "Reservation"},
+				fields=["full_name", "age", "gender", "nationality", "id_type",
+				        "id_number", "phone"], order_by="idx"):
+			rows.append({
+				**base, "role": "Occupant", "name": o.full_name, "age": o.age,
+				"nationality": o.nationality, "foreign": foreign(o.nationality),
+				"id_type": o.id_type, "id_number": o.id_number,
+				"phone": o.phone, "gender": o.gender,
+			})
+	return {
+		"property": property, "date": date,
+		"home_nationality": home.title() or None,
+		"rows": rows,
+		"stays": len(stays),
+		"people": len(rows),
+		"foreign": sum(1 for r in rows if r["foreign"]),
+		"missing_nationality": sum(1 for r in rows if r["foreign"] is None),
+	}

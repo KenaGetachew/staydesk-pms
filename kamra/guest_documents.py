@@ -94,6 +94,13 @@ def guest_documents(guest: str, scope=None) -> dict:
 			"scan_reservation": held[0].name if held else None,
 			"scan_on": (str(held[0].id_document_on or "") or None) if held else None,
 		},
+		"nationality": g.get("nationality"),
+		"visa": {
+			"type": g.get("visa_type"),
+			"number": g.get("visa_number"),
+			"expiry_date": str(g.get("visa_expiry_date") or "") or None,
+			"entry_date": str(g.get("entry_date") or "") or None,
+		},
 		"address_proof": {"on_file": bool(g.get("address_proof_file"))},
 		"used": {
 			"count": len(used),

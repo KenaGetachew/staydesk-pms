@@ -76,6 +76,7 @@ def erase_guest(guest: str, reason: str = "request") -> dict:
 	blank = {"first_name": alias, "last_name": "", "full_name": alias, "phone": "", "email": "",
 	         "id_type": "", "id_number": "", "id_place_of_issue": "", "id_issue_date": None,
 	         "id_expiry_date": None, "nationality": "", "address_line": "", "city": "",
+	         "visa_type": "", "visa_number": "", "visa_expiry_date": None, "entry_date": None,
 	         "id_file": None, "address_proof_file": None, "date_of_birth": None, "gender": "",
 	         "guest_notes": "Profile erased.", "vip": 0}
 	frappe.db.set_value("Guest", guest, {k: v for k, v in blank.items() if g.meta.has_field(k)},

@@ -28,6 +28,10 @@
   "id_expiry_date",
   "column_break_b",
   "nationality",
+  "visa_type",
+  "visa_number",
+  "visa_expiry_date",
+  "entry_date",
   "address_line",
   "city",
   "guest_notes",
@@ -122,6 +126,32 @@
    "label": "Nationality"
   },
   {
+   "fieldname": "visa_type",
+   "fieldtype": "Data",
+   "label": "Visa Type",
+   "description": "Foreign guests: e.g. tourist, business, e-visa, resident.",
+   "depends_on": "eval:doc.nationality"
+  },
+  {
+   "fieldname": "visa_number",
+   "fieldtype": "Data",
+   "label": "Visa Number",
+   "depends_on": "eval:doc.nationality"
+  },
+  {
+   "fieldname": "visa_expiry_date",
+   "fieldtype": "Date",
+   "label": "Visa Valid Until",
+   "depends_on": "eval:doc.nationality"
+  },
+  {
+   "fieldname": "entry_date",
+   "fieldtype": "Date",
+   "label": "Date of Entry",
+   "description": "When the guest entered the country (passport stamp).",
+   "depends_on": "eval:doc.nationality"
+  },
+  {
    "description": "Preferences, allergies, history notes",
    "fieldname": "guest_notes",
    "fieldtype": "Small Text",
@@ -184,7 +214,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-28 18:00:00.000000",
+ "modified": "2026-12-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kamra",
  "name": "Guest",

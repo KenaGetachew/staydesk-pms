@@ -124,6 +124,8 @@ export const APPS: AppDef[] = [
         keywords: ["Room board", "Room status", "Out of order", "Room history"] },
       { to: "/calendar", label: "Calendar", icon: CalendarDays },
       { to: "/guests", label: "Guests", icon: Users },
+      { to: "/guest-register", label: "Guest Register", icon: ClipboardCheck,
+        keywords: ["Police report", "Immigration", "Foreign guests", "In-house list", "Visa"] },
       { to: "/room-blocks", label: "Room Blocks", icon: Lock },
       { to: "/end-of-day", label: "End of Day / Night Audit", icon: MoonStar,
         keywords: EOD_KEYWORDS },

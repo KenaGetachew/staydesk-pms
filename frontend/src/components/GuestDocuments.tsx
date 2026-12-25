@@ -10,6 +10,7 @@ import { FileX2, ImageOff, ShieldCheck } from "lucide-react"
 import { idDocumentImage } from "../lib/api"
 import { serverError, updateResource } from "../lib/resource"
 import { useT } from "../lib/i18n"
+import { useLocale } from "../lib/money"
 import { cn } from "../lib/utils"
 import { Badge } from "./ui/badge"
 import { Button } from "./ui/button"
@@ -27,12 +28,13 @@ export interface GuestDocs {
     scan_reservation: string | null
     scan_on: string | null
   }
+  nationality?: string | null
+  /** foreign nationals: what the guest register needs beyond the passport */
+  visa?: { type: string | null; number: string | null; expiry_date: string | null; entry_date: string | null }
   address_proof: { on_file: boolean }
   used: { count: number; last_on: string | null; last_reservation: string | null }
   retention: "Store" | "Verify & Discard" | null
 }
-
-const ID_TYPES = ["Aadhaar", "Passport", "Driving License", "Voter ID", "PAN", "Other"]
 
 const label = "mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-400"
 const input =
@@ -45,6 +47,16 @@ export default function GuestDocuments({ guestId, docs, onSaved }: {
 }) {
   const { t } = useT()
   const id = docs.id
+  const loc = useLocale()
+  // foreign = a nationality other than the country's own (Ethiopian, Indian…)
+  const home = (loc.default_nationality || "").trim().toLowerCase()
+  const nat = (docs.nationality || "").trim().toLowerCase()
+  const foreign = !!nat && !!home && nat !== home
+  const visa = docs.visa ?? { type: null, number: null, expiry_date: null, entry_date: null }
+  const [vType, setVType] = useState(visa.type ?? "")
+  const [vNumber, setVNumber] = useState(visa.number ?? "")
+  const [vExpiry, setVExpiry] = useState(visa.expiry_date ?? "")
+  const [entry, setEntry] = useState(visa.entry_date ?? "")
   const [type, setType] = useState(id.type ?? "")
   const [number, setNumber] = useState(id.number ?? "")
   const [place, setPlace] = useState(id.place_of_issue ?? "")
@@ -57,7 +69,9 @@ export default function GuestDocuments({ guestId, docs, onSaved }: {
 
   const dirty =
     type !== (id.type ?? "") || number !== (id.number ?? "") || place !== (id.place_of_issue ?? "") ||
-    issued !== (id.issue_date ?? "") || expires !== (id.expiry_date ?? "")
+    issued !== (id.issue_date ?? "") || expires !== (id.expiry_date ?? "") ||
+    vType !== (visa.type ?? "") || vNumber !== (visa.number ?? "") ||
+    vExpiry !== (visa.expiry_date ?? "") || entry !== (visa.entry_date ?? "")
 
   async function save() {
     setBusy(true)
@@ -65,6 +79,8 @@ export default function GuestDocuments({ guestId, docs, onSaved }: {
       await updateResource("Guest", guestId, {
         id_type: type, id_number: number, id_place_of_issue: place,
         id_issue_date: issued || null, id_expiry_date: expires || null,
+        visa_type: vType, visa_number: vNumber,
+        visa_expiry_date: vExpiry || null, entry_date: entry || null,
       })
       setErr(null)
       onSaved()
@@ -113,7 +129,7 @@ export default function GuestDocuments({ guestId, docs, onSaved }: {
             <input list="guest-id-types" className={input} value={type}
               onChange={(e) => setType(e.target.value)} />
             <datalist id="guest-id-types">
-              {ID_TYPES.map((x) => <option key={x} value={x} />)}
+              {loc.id_types.map((x) => <option key={x} value={x} />)}
             </datalist>
           </label>
           <label className="block text-sm">
@@ -136,6 +152,31 @@ export default function GuestDocuments({ guestId, docs, onSaved }: {
             </label>
           </div>
         </div>
+
+        {(foreign || vType || vNumber) && (
+          <div className="grid gap-3 rounded-lg border border-sky-200 bg-sky-50/40 p-3 sm:grid-cols-2">
+            <p className="text-xs font-medium text-sky-800 sm:col-span-2">
+              {t("Foreign national: the guest register needs the visa and the date of entry.")}
+            </p>
+            <label className="block text-sm">
+              <span className={label}>{t("Visa type")}</span>
+              <input className={input} value={vType} placeholder={t("e.g. tourist e-visa")}
+                onChange={(e) => setVType(e.target.value)} />
+            </label>
+            <label className="block text-sm">
+              <span className={label}>{t("Visa number")}</span>
+              <input className={input} value={vNumber} onChange={(e) => setVNumber(e.target.value)} />
+            </label>
+            <label className="block text-sm">
+              <span className={label}>{t("Visa valid until")}</span>
+              <input type="date" className={input} value={vExpiry} onChange={(e) => setVExpiry(e.target.value)} />
+            </label>
+            <label className="block text-sm">
+              <span className={label}>{t("Date of entry")}</span>
+              <input type="date" className={input} value={entry} onChange={(e) => setEntry(e.target.value)} />
+            </label>
+          </div>
+        )}
 
         {/* the proofs themselves, or the plain "none" the desk can act on */}
         <div className="flex flex-wrap gap-3">
