@@ -373,6 +373,47 @@ def e7():
 	assert frappe.db.get_value("Payment Gateway Transaction", tx_ref, "status") == "Refunded"
 
 
+@check("Guest register: everyone in house on a night, foreign guests flagged with visa")
+def e13():
+	from frappe.utils import add_days, nowdate
+
+	from kamra.api import create_booking
+	from kamra.reports import guest_register
+
+	_, rt = _property()
+	night = add_days(nowdate(), 60)
+	b = create_booking(PE, rt, night, add_days(night, 2), "EVAL Register Guest",
+	                   phone="+254711000202")
+	res = frappe.get_doc("Reservation", b["reservation"])
+	frappe.db.set_value("Guest", res.guest, {
+		"nationality": "Kenyan", "id_type": "Passport", "id_number": "AK1234567",
+		"visa_type": "Tourist e-visa", "visa_number": "ETV-998877",
+		"entry_date": night})
+	res.append("occupants", {"full_name": "EVAL Local Friend", "age": 30,
+	                         "nationality": "Ethiopian", "id_type": "Fayda National ID",
+	                         "id_number": "FN-1234"})
+	res.append("occupants", {"full_name": "EVAL Unknown Friend", "age": 31})
+	res.status = "Checked In"
+	res.save(ignore_permissions=True)
+
+	reg = guest_register(PE, add_days(night, 1))
+	mine = [r for r in reg["rows"] if r["reservation"] == res.name]
+	assert len(mine) == 3, mine
+	guest = next(r for r in mine if r["role"] == "Guest")
+	assert guest["foreign"] is True and guest["visa_number"] == "ETV-998877", guest
+	assert guest["id_number"] == "AK1234567" and guest["entry_date"] == str(night), guest
+	local = next(r for r in mine if r["name"] == "EVAL Local Friend")
+	assert local["foreign"] is False, local
+	unknown = next(r for r in mine if r["name"] == "EVAL Unknown Friend")
+	assert unknown["foreign"] is None, unknown
+	assert reg["home_nationality"] == "Ethiopian", reg["home_nationality"]
+	assert reg["foreign"] >= 1 and reg["missing_nationality"] >= 1, reg
+	# the night they leave, and the night before they come, they are not in house
+	for d in (add_days(night, 2), add_days(night, -1)):
+		assert not [r for r in guest_register(PE, d)["rows"]
+		            if r["reservation"] == res.name], d
+
+
 def run():
-	for fn in (e1, e2, e3, e4, e5, e6, e7):
+	for fn in (e1, e2, e3, e4, e5, e6, e7, e13):
 		fn()

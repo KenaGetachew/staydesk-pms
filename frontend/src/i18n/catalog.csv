@@ -92,6 +92,7 @@
 {n} unsaved changes,{n} unsaved changes,,screens/settings/ModulePage.tsx,n,needs_translation
 {n} waiting,{n} waiting,,screens/KitchenPrinters.tsx; screens/settings/cards.tsx,n,needs_translation
 {n} will be skipped,{n} will be skipped,سيتم تخطي {n},screens/GoLiveImport.tsx,n,translated
+{n} without a nationality - complete them on the guest profile.,{n} without a nationality - complete them on the guest profile.,,screens/GuestRegister.tsx,n,needs_translation
 {n}{ord} Floor,{n}{ord} Floor,الطابق {n}{ord},screens/Today.tsx,n ord,translated
 {name} is blacklisted,{name} is blacklisted,{name} في القائمة السوداء,components/BookingDialog.tsx,name,translated
 {name} is checked in,{name} is checked in,تم تسجيل وصول {name},components/CheckInDialog.tsx,name,translated
@@ -101,6 +102,7 @@
 {name} usually takes {min}+ - check the minimum spend applies.,{name} usually takes {min}+ - check the minimum spend applies.,{name} عادةً يأخذ {min}+ - تحقق من تطبيق الحد الأدنى للإنفاق.,screens/Banquet.tsx,name min,translated
 "{o} outlets, {t} tills","{o} outlets, {t} tills",,screens/Setup.tsx,o t,needs_translation
 {occupied} of {total} rooms,{occupied} of {total} rooms,{occupied} من {total} غرف,screens/Today.tsx,occupied total,translated
+{p} people in {s} rooms · {f} foreign nationals,{p} people in {s} rooms · {f} foreign nationals,,screens/GuestRegister.tsx,p s f,needs_translation
 {pct}% occupancy,{pct}% occupancy,إشغال {pct}%,components/RoomInsights.tsx,pct,translated
 {pct}% occupied · {occupied} of {total},{pct}% occupied · {occupied} of {total},{pct}% إشغال · {occupied} من {total},screens/Today.tsx,pct occupied total,translated
 {property} uses your details for this stay.,{property} uses your details for this stay.,يستخدم {property} بياناتك لهذه الإقامة.,components/PrivacyNotice.tsx,property,translated
@@ -610,6 +612,7 @@ Dark,Dark,داكن,screens/settings/cards.tsx,,translated
 Dashboard,Dashboard,لوحة التحكم,screens/Dashboard.tsx,,translated
 Date,Date,التاريخ,screens/Banquet.tsx; screens/FolioView.tsx; screens/PettyCash.tsx; screens/Reports.tsx; screens/pos/OrderHistory.tsx,,translated
 Date changes re-price automatically (unless the booking holds a manual amount) and the double-booking guard re-checks the room.,Date changes re-price automatically (unless the booking holds a manual amount) and the double-booking guard re-checks the room.,تغييرات التاريخ تعيد التسعير تلقائياً (ما لم يكن للحجز مبلغ يدوي) ويعيد حارس الحجز المزدوج فحص الغرفة.,screens/TapeChart.tsx,,translated
+Date of entry,Date of entry,,components/GuestDocuments.tsx,,needs_translation
 Date of expiry,Date of expiry,تاريخ الانتهاء,components/GuestDocuments.tsx,,translated
 Date of issue,Date of issue,تاريخ الإصدار,components/GuestDocuments.tsx,,translated
 dates read as {format},dates read as {format},تُقرأ التواريخ كـ {format},screens/GoLiveImport.tsx,format,translated
@@ -697,6 +700,7 @@ e.g. 14:30,e.g. 14:30,مثال: 14:30,screens/PublicCheckin.tsx,,translated
 e.g. 3 shirts pressed,e.g. 3 shirts pressed,مثال: 3 قمصان مكوية,screens/HkApp.tsx,,translated
 "e.g. Broken glass table, photos on file","e.g. Broken glass table, photos on file",مثال: طاولة زجاجية مكسورة، الصور محفوظة,components/SecurityDepositPanel.tsx,,translated
 e.g. Door lock middleware,e.g. Door lock middleware,,screens/settings/WebhooksPage.tsx,,needs_translation
+e.g. tourist e-visa,e.g. tourist e-visa,,components/GuestDocuments.tsx,,needs_translation
 Each hotel / branch keeps its own float and voucher list. Changing property in the header switches the box.,Each hotel / branch keeps its own float and voucher list. Changing property in the header switches the box.,,screens/PettyCash.tsx,,needs_translation
 Each request becomes a task for the right team.,Each request becomes a task for the right team.,يصبح كل طلب مهمة للفريق المختص.,components/CheckInDialog.tsx,,translated
 "Each request carries X-Kamra-Event, X-Kamra-Event-Id, X-Kamra-Timestamp and X-Kamra-Signature. Recompute the signature over the raw body and reject old timestamps:","Each request carries X-Kamra-Event, X-Kamra-Event-Id, X-Kamra-Timestamp and X-Kamra-Signature. Recompute the signature over the raw body and reject old timestamps:",,screens/settings/WebhooksPage.tsx,,needs_translation
@@ -738,6 +742,7 @@ Every room at a glance. Tap a room to set its status.,Every room at a glance. Ta
 Every room at a glance. You can mark rooms Clean or Dirty.,Every room at a glance. You can mark rooms Clean or Dirty.,كل الغرف في لمحة. يمكنك تعليم الغرف نظيفة أو متسخة.,screens/HousekeepingBoard.tsx,,translated
 "Every void, allowance and cancelled invoice: who, when and why.","Every void, allowance and cancelled invoice: who, when and why.",كل إلغاء وخصم وفاتورة ملغاة: من ومتى ولماذا.,screens/VoidAllowanceReport.tsx,,translated
 Everyone,Everyone,الجميع,screens/Agents.tsx,,translated
+"Everyone in house on the night of the date, for police and immigration inspection.","Everyone in house on the night of the date, for police and immigration inspection.",,screens/GuestRegister.tsx,,needs_translation
 Everyone staying,Everyone staying,كل المقيمين,components/CheckInDialog.tsx,,translated
 Everything came back,Everything came back,عاد كل شيء,screens/Laundry.tsx,,translated
 "Everything else starts at sensible defaults. You will land on a Finish setup list: rooms and rates, the booking page, outlets, tills and your team.","Everything else starts at sensible defaults. You will land on a Finish setup list: rooms and rates, the booking page, outlets, tills and your team.",,screens/Setup.tsx,,needs_translation
@@ -813,6 +818,9 @@ Folios,Folios,الفواتير,components/RoomStayPanels.tsx; screens/Billing.ts
 Food & beverage is taxed at the property's F&B rate.,Food & beverage is taxed at the property's F&B rate.,تخضع الأطعمة والمشروبات لنسبة ضريبة الأطعمة والمشروبات في المنشأة.,screens/FolioView.tsx,,translated
 For {name},For {name},لـ {name},screens/FolioView.tsx,name,translated
 "for guests under {age} the hotel records only what registration law requires, usually name and age, and never uses it for marketing.","for guests under {age} the hotel records only what registration law requires, usually name and age, and never uses it for marketing.",للنزلاء دون {age} عامًا يسجّل الفندق فقط ما يتطلبه نظام التسجيل، وعادةً الاسم والعمر، ولا يستخدمه أبدًا للتسويق.,components/PrivacyNotice.tsx,age,translated
+Foreign,Foreign,,screens/GuestRegister.tsx,,needs_translation
+Foreign national: the guest register needs the visa and the date of entry.,Foreign national: the guest register needs the visa and the date of entry.,,components/GuestDocuments.tsx,,needs_translation
+Foreign nationals only,Foreign nationals only,,screens/GuestRegister.tsx,,needs_translation
 Free,Free,متاحة,components/RoomDrawer.tsx,,translated
 Free cancellation until {date}; after that {fee} is charged.,Free cancellation until {date}; after that {fee} is charged.,,components/BookingDialog.tsx,date fee,needs_translation
 Free cancellation.,Free cancellation.,,components/BookingDialog.tsx,,needs_translation
@@ -863,6 +871,7 @@ Guest only,Guest only,على الضيف فقط,components/CheckOutDialog.tsx,,tr
 Guest or customer,Guest or customer,النزيل أو العميل,screens/pos/OrderHistory.tsx,,translated
 Guest owes,Guest owes,مستحق على الضيف,components/CheckOutDialog.tsx,,translated
 Guest pays,Guest pays,الضيف يدفع,components/CheckInDialog.tsx; components/CheckOutDialog.tsx,,translated
+Guest register,Guest register,,screens/GuestRegister.tsx,,needs_translation
 GUEST REGISTRATION CARD,GUEST REGISTRATION CARD,بطاقة تسجيل النزيل,screens/RegistrationCard.tsx,,translated
 Guest request - SLA starts from priority at creation,Guest request - SLA starts from priority at creation,طلب ضيف - يبدأ مستوى الخدمة من الأولوية عند الإنشاء,screens/Tickets.tsx,,translated
 Guest request: {req},Guest request: {req},طلب ضيف: {req},screens/HkApp.tsx,req,translated
@@ -1072,7 +1081,7 @@ Meal plan,Meal plan,خطة الوجبات,components/BookingDialog.tsx,,translat
 Meals,Meals,الوجبات,components/BookingDialog.tsx,,translated
 Menu,Menu,القائمة,screens/POS.tsx,,translated
 Minimum Nights,Minimum Nights,الحد الأدنى من الليالي,screens/Setup.tsx,,translated
-Missing,Missing,ناقص,components/CheckInDialog.tsx,,translated
+Missing,Missing,ناقص,components/CheckInDialog.tsx; screens/GuestRegister.tsx,,translated
 Mode,Mode,الوضع,screens/CashierShiftReport.tsx; screens/CashierTill.tsx,,translated
 Model,Model,,screens/settings/cards.tsx,,needs_translation
 Module,Module,,components/CommandPalette.tsx,,needs_translation
@@ -1141,6 +1150,7 @@ Next arrival,Next arrival,الوصول التالي,components/RoomDrawer.tsx,,t
 Next try {at},Next try {at},,screens/settings/WebhooksPage.tsx,at,needs_translation
 night,night,,components/BookingDialog.tsx,,needs_translation
 Night audit,Night audit,تدقيق الليل,screens/Billing.tsx,,translated
+Night of,Night of,,screens/GuestRegister.tsx,,needs_translation
 Nightly price,Nightly price,السعر الليلي,screens/Setup.tsx,,translated
 Nights,Nights,الليالي,components/BookingDialog.tsx; screens/CRS.tsx; screens/Guests.tsx; screens/RegistrationCard.tsx,,translated
 Nights out of service,Nights out of service,ليالٍ خارج الخدمة,components/RoomInsights.tsx,,translated
@@ -1240,6 +1250,7 @@ No unassigned rooms right now.,No unassigned rooms right now.,لا غرف غير
 "No voids, allowances or cancelled invoices in this window.","No voids, allowances or cancelled invoices in this window.",لا توجد إلغاءات أو خصومات أو فواتير ملغاة في هذه الفترة.,screens/VoidAllowanceReport.tsx,,translated
 "No webhooks yet. Add one to send bookings, check-ins, folio postings and the night audit to another system.","No webhooks yet. Add one to send bookings, check-ins, folio postings and the night audit to another system.",,screens/settings/WebhooksPage.tsx,,needs_translation
 No-shows,No-shows,لم يحضروا,screens/AuditPack.tsx; screens/EndOfDay.tsx; screens/Reports.tsx,,translated
+Nobody in house on this night.,Nobody in house on this night.,,screens/GuestRegister.tsx,,needs_translation
 Nobody is checked in right now.,Nobody is checked in right now.,لا أحد مسجّل وصوله الآن.,screens/Today.tsx,,translated
 Nobody is staying in this room.,Nobody is staying in this room.,لا أحد يقيم في هذه الغرفة.,components/RoomDrawer.tsx,,translated
 Non AC,Non AC,بدون مكيف,screens/Setup.tsx,,translated
@@ -1507,7 +1518,7 @@ Previous,Previous,السابق,screens/TapeChart.tsx,,translated
 Price menu,Price menu,قائمة الأسعار,screens/Laundry.tsx,,translated
 Prices are before tax.,Prices are before tax.,,screens/RateCalendar.tsx,,needs_translation
 Prices include tax.,Prices include tax.,,screens/RateCalendar.tsx,,needs_translation
-Print,Print,طباعة,components/CheckInDialog.tsx; screens/AuditPack.tsx; screens/Reports.tsx; screens/VoidAllowanceReport.tsx,,translated
+Print,Print,طباعة,components/CheckInDialog.tsx; screens/AuditPack.tsx; screens/GuestRegister.tsx; screens/Reports.tsx; screens/VoidAllowanceReport.tsx,,translated
 Print / share the confirmation letter,Print / share the confirmation letter,طباعة / مشاركة رسالة التأكيد,components/CancelPanel.tsx,,translated
 Print all,Print all,طباعة الكل,screens/AuditPack.tsx,,translated
 Print bill,Print bill,طباعة الفاتورة,screens/POS.tsx; screens/pos/PosSidePanel.tsx,,translated
@@ -2077,6 +2088,9 @@ View update,View update,عرض التحديث,components/UpdateNag.tsx,,translat
 Villa,Villa,فيلا,screens/Setup.tsx,,translated
 VIP,VIP,VIP,components/BookingDialog.tsx; screens/Guests.tsx; screens/HkApp.tsx; screens/TapeChart.tsx; screens/pos/PosSidePanel.tsx,,translated
 VIP guest,VIP guest,ضيف مهم,components/CheckInDialog.tsx,,translated
+Visa number,Visa number,,components/GuestDocuments.tsx,,needs_translation
+Visa type,Visa type,,components/GuestDocuments.tsx,,needs_translation
+Visa valid until,Visa valid until,,components/GuestDocuments.tsx,,needs_translation
 Visits: {visits} · Bills: {bills} · Spent: {amount} · Last: {day},Visits: {visits} · Bills: {bills} · Spent: {amount} · Last: {day},الزيارات: {visits} · الفواتير: {bills} · الإنفاق: {amount} · آخرها: {day},screens/pos/PosSidePanel.tsx,visits bills amount day,translated
 Void,Void,إبطال,screens/FolioView.tsx; screens/VoidAllowanceReport.tsx,,translated
 Void (the kitchen has it),Void (the kitchen has it),إبطال (لدى المطبخ),screens/POS.tsx; screens/pos/OpenBillsPopup.tsx,,translated

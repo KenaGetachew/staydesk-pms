@@ -1,0 +1,1 @@
+import{j as o}from"./vendor-D6bHyl-8.js";import{R as t,c as i}from"./configs-CaTv0-o1.js";import"./sheet-w3jfTJhC.js";import"./index-DqjlVKUB.js";import"./badge-CDYKAmw7.js";import"./card-4-WZqOST.js";import"./ImageField-Asf252jy.js";import"./download-DX2i2Fzo.js";import"./trash-2-CY2Ko7bg.js";function x({config:r}){return o.jsx(t,{config:i[r]})}export{x as default};
