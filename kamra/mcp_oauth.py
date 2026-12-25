@@ -122,7 +122,7 @@ def authorization_server_doc() -> dict:
 
 def claude_install_url(property_name: str, mcp_url: str | None = None) -> str:
 	url = mcp_url or mcp_resource_url()
-	name = f"{property_name} (Kamra)"
+	name = f"{property_name} (StayDesk)"
 	return (
 		"https://claude.ai/customize/connectors"
 		"?modal=add-custom-connector"
@@ -450,7 +450,7 @@ def _error_page(message: str) -> str:
 	return _html_shell(
 		"Could not connect",
 		f"<p>{frappe.utils.escape_html(message)}</p>"
-		"<p><a href='/kamra/assistant'>Back to Kamra</a></p>",
+		"<p><a href='/kamra/assistant'>Back to StayDesk</a></p>",
 	)
 
 

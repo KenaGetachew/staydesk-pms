@@ -40,8 +40,8 @@ type HealthPayload = {
   upgrade: {
     docs: string
     releases: string
-    docker_latest: string
-    docker_nightly: string
+    docker_latest: string | null
+    docker_nightly: string | null
     bench: string
     note: string
   }
@@ -238,7 +238,7 @@ export default function SystemHealth() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm text-zinc-600">
               <p>{t(data.upgrade.note)}</p>
-              <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
+              {data.upgrade.docker_latest && <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                   {t("Docker (self-host)")}
                 </p>
@@ -249,7 +249,7 @@ export default function SystemHealth() {
                   {t("Then recreate the stack / run migrate. Nightly channel")}:{" "}
                   <code className="font-mono">{data.upgrade.docker_nightly}</code>
                 </p>
-              </div>
+              </div>}
               <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
                 <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                   {t("Bench")}

@@ -232,8 +232,8 @@ def _unauthorized() -> Response:
 		{
 			"error": "invalid_token",
 			"error_description": (
-				"Sign in with OAuth, or send a Kamra API key "
-				"(Authorization: token <api_key>:<api_secret>), to use Kamra MCP."),
+				"Sign in with OAuth, or send a StayDesk API key "
+				"(Authorization: token <api_key>:<api_secret>), to use StayDesk MCP."),
 		},
 		401,
 	)

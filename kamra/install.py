@@ -14,12 +14,28 @@ def after_install():
 	set_site_home_and_favicon()
 	ensure_agent_identity()
 	ensure_staff_roles()
+	ensure_app_name()
 
 
 def after_migrate():
 	# heals sites that were installed before the agent identity existed here
 	ensure_agent_identity()
 	ensure_staff_roles()
+	ensure_app_name()
+
+
+APP_NAME = "StayDesk"
+
+
+def ensure_app_name():
+	"""Frappe signs its own emails (password reset, welcome) and Desk pages
+	with the site's app name, "Frappe" out of the box. Make it StayDesk,
+	unless the hotel has already chosen a name of its own."""
+	for doctype in ("System Settings", "Website Settings"):
+		if not frappe.get_meta(doctype).has_field("app_name"):
+			continue
+		if (frappe.db.get_single_value(doctype, "app_name") or "Frappe") == "Frappe":
+			frappe.db.set_single_value(doctype, "app_name", APP_NAME)
 
 
 def ensure_staff_roles():

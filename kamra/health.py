@@ -21,10 +21,22 @@ from frappe.utils import add_to_date, cint, get_datetime, now_datetime
 from kamra import __version__ as KAMRA_VERSION
 from kamra.authz import require_roles
 
-GITHUB_REPO = "Kamra-PMS/kamra-pms"
-GITHUB_LATEST = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
-GITHUB_RELEASES = f"https://github.com/{GITHUB_REPO}/releases"
-CACHE_KEY = "kamra:github_latest_release"
+# Where this install takes its releases from. StayDesk ships from its own
+# repository, not upstream Kamra: an admin told to install Kamra's release
+# would lose the StayDesk changes. A site can point elsewhere with
+# `bench set-config update_repo owner/name` (and `update_docker_image`).
+DEFAULT_REPO = "KenaGetachew/staydesk-pms"
+
+
+def _repo() -> str:
+	return frappe.conf.get("update_repo") or DEFAULT_REPO
+
+
+def _releases_url() -> str:
+	return f"https://github.com/{_repo()}/releases"
+
+# v2: StayDesk releases; drops a cached answer about upstream Kamra
+CACHE_KEY = "kamra:latest_release:v2"
 # Outlives the twice-daily scheduler poll, so admins never wait on GitHub.
 CACHE_TTL = 13 * 3600
 # A failed fetch is cached too: an offline site must not hold a worker for
@@ -60,10 +72,10 @@ def _fetch_github_latest() -> dict:
 		return cached
 
 	req = Request(
-		GITHUB_LATEST,
+		f"https://api.github.com/repos/{_repo()}/releases/latest",
 		headers={
 			"Accept": "application/vnd.github+json",
-			"User-Agent": f"Kamra-PMS/{KAMRA_VERSION}",
+			"User-Agent": f"StayDesk/{KAMRA_VERSION}",
 			"X-GitHub-Api-Version": "2022-11-28",
 		},
 	)
@@ -76,7 +88,7 @@ def _fetch_github_latest() -> dict:
 			"error": str(e)[:200],
 			"tag": None,
 			"name": None,
-			"url": GITHUB_RELEASES,
+			"url": _releases_url(),
 			"published_at": None,
 		}
 		frappe.cache.set_value(CACHE_KEY, failed, expires_in_sec=FAIL_TTL)
@@ -88,7 +100,7 @@ def _fetch_github_latest() -> dict:
 		"error": None,
 		"tag": tag,
 		"name": payload.get("name") or tag,
-		"url": payload.get("html_url") or GITHUB_RELEASES,
+		"url": payload.get("html_url") or _releases_url(),
 		"published_at": payload.get("published_at"),
 		"body_preview": (payload.get("body") or "")[:400],
 	}
@@ -223,7 +235,7 @@ def _timezone_check() -> dict:
 def _version_check(latest: dict) -> dict:
 	installed = KAMRA_VERSION
 	tag = latest.get("tag")
-	url = latest.get("url") or GITHUB_RELEASES
+	url = latest.get("url") or _releases_url()
 	if not latest.get("ok") or not tag:
 		return _check(
 			"version",
@@ -269,20 +281,20 @@ def _version_check(latest: dict) -> dict:
 
 
 def _upgrade_payload() -> dict:
+	image = frappe.conf.get("update_docker_image")
 	return {
 		"docs": "https://kamrapms.com/docs/self-hosting/",
-		"releases": GITHUB_RELEASES,
-		"docker_latest": "ghcr.io/kamra-pms/kamra:latest",
-		"docker_nightly": "ghcr.io/kamra-pms/kamra:nightly",
+		"releases": _releases_url(),
+		# no published StayDesk image yet: the screen hides Docker when unset
+		"docker_latest": f"{image}:latest" if image else None,
+		"docker_nightly": f"{image}:nightly" if image else None,
 		"bench": (
-			"bench get-app kamra https://github.com/Kamra-PMS/kamra-pms "
-			"--branch main && bench --site <site> migrate && bench build "
-			"--app kamra && bench restart"
+			f"cd apps/kamra && git pull && cd ../.. && bench --site <site> "
+			"migrate && bench build --app kamra && bench restart"
 		),
 		"note": (
-			"Kamra does not auto-upgrade the site from this screen. "
-			"Self-host: pull the new image or bench update, then migrate. "
-			"Frappe Cloud: create a Marketplace release from main."
+			"StayDesk does not upgrade the site from this screen. Take a "
+			"backup, pull the new release, then migrate and restart."
 		),
 	}
 

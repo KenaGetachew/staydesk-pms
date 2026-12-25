@@ -49,7 +49,7 @@ def entire_place_rooms(property: str, room_type: str,
 	if other_villas:
 		frappe.throw(
 			_("{0} has no rooms of its own and the property has other villa "
-			  "types, so Kamra can't tell which rooms it takes. Add Room "
+			  "types, so StayDesk can't tell which rooms it takes. Add Room "
 			  "records under {0}, or assign a room before check-in.").format(
 				room_type),
 			title=_("Villa has no rooms"))
