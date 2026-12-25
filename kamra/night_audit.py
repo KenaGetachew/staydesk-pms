@@ -58,7 +58,7 @@ BLOCKABLE = {
 ORDER = ("open_tills", "open_pos_bills", "departures_due", "arrivals_pending",
          "rate_variance", "zero_rate", "pos_room_postings", "high_balance",
          "departed_balances", "credit_limit", "overdue_ar", "room_status",
-         "vacant_rooms")
+         "vacant_rooms", "unverified_payments", "pending_online_payments")
 
 # The End of Day wizard, in Opera's order: (key, title, the checks it shows)
 STEPS = (
@@ -70,7 +70,8 @@ STEPS = (
 	("outlets", "Outlets and room postings", ("open_pos_bills", "pos_room_postings")),
 	("rates", "Rate check", ("rate_variance", "zero_rate")),
 	("rooms", "Room status", ("room_status", "vacant_rooms")),
-	("cashiers", "Cashier closure", ("open_tills",)),
+	("cashiers", "Cashier closure",
+	 ("open_tills", "unverified_payments", "pending_online_payments")),
 	("notes", "Notes", ()),
 	("run", "Post room and tax and roll the business date", ()),
 	("reports", "Print final reports", ()),
@@ -616,6 +617,53 @@ def check_vacant_rooms(property: str) -> dict:
 		"/housekeeping-board")
 
 
+def check_unverified_payments(property: str, bd: str) -> dict:
+	"""Mobile money and bank transfers recorded at the desk that Finance
+	has not checked yet: the guest says they paid, the folio still owes."""
+	rows = frappe.get_all(
+		"Payment Claim",
+		filters={"property": property, "status": "Unverified",
+		         "entered_at": ("<", f"{getdate(bd)} 23:59:59.999999")},
+		fields=["name", "folio", "guest_name", "mode", "provider", "reference",
+		        "amount", "entered_by", "entered_at"],
+		order_by="entered_at", limit_page_length=0)
+	items = [{
+		"claim": r.name, "folio": r.folio, "guest_name": r.guest_name,
+		"mode": r.mode, "provider": r.provider, "reference": r.reference,
+		"amount": flt(r.amount, 2), "entered_by": r.entered_by,
+		"entered_at": _iso(r.entered_at),
+	} for r in rows]
+	return _check(
+		"unverified_payments", "Payments waiting for verification", "warn", items,
+		"Check each one on the wallet or bank statement and approve or reject "
+		"it under Finance → Payments to Verify. Until then the folio still "
+		"owes the money.", "/cashier/verify",
+		total=flt(sum(i["amount"] for i in items), 2))
+
+
+def check_pending_online_payments(property: str, bd: str) -> dict:
+	"""Payment links sent but not paid yet. Most just wait for the guest;
+	the sweep job asks the gateway every 15 minutes and closes stale ones."""
+	rows = frappe.get_all(
+		"Payment Gateway Transaction",
+		filters={"property": property, "status": "Pending",
+		         "creation": ("<", f"{getdate(bd)} 23:59:59.999999")},
+		fields=["name", "gateway", "folio", "purpose", "amount", "creation",
+		        "last_checked"],
+		order_by="creation", limit_page_length=0)
+	items = [{
+		"tx_ref": r.name, "gateway": r.gateway, "folio": r.folio,
+		"guest_name": frappe.db.get_value("Folio", r.folio, "guest_name") if r.folio else None,
+		"purpose": r.purpose, "amount": flt(r.amount, 2),
+		"sent_at": _iso(r.creation), "last_checked": _iso(r.last_checked),
+	} for r in rows]
+	return _check(
+		"pending_online_payments", "Online payments not completed", "info", items,
+		"Links the guest has not paid yet. A paid link posts on its own: the "
+		"gateway is asked again every 15 minutes, so nothing is lost if its "
+		"message never arrived.", None, total=flt(sum(i["amount"] for i in items), 2))
+
+
 def run_checks(property: str, business_date: str | None = None,
                run_at=None) -> list[dict]:
 	"""Every pre-check for the business date, in checklist order."""
@@ -635,6 +683,8 @@ def run_checks(property: str, business_date: str | None = None,
 		check_overdue_ar(property),
 		check_room_status(property),
 		check_vacant_rooms(property),
+		check_unverified_payments(property, bd),
+		check_pending_online_payments(property, bd),
 	]
 
 
